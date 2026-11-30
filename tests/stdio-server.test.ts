@@ -58,13 +58,13 @@ describe("kling stdio MCP server", () => {
 
     const tools = await client.listTools();
     const names = tools.tools.map((tool) => tool.name).sort();
-    expect(names).toEqual(["ai_avatar","check_pricing","edit_video","extend_video","get_task","image_to_video","login","motion_control","text_to_video"]);
+    expect(names).toEqual(["ai_avatar","check_pricing","edit_video","extend_video","get_task","image_to_video","keyframe_to_video","login","motion_control","reference_to_video","text_to_image","text_to_video"]);
     for (const endpoint of []) {
       const tool = tools.tools.find((candidate) => candidate.name === endpoint);
       expect(tool?.inputSchema.properties, `${endpoint} is synchronous and must not expose polling controls`).not.toHaveProperty("wait");
     }
 
-    const historicalRoutes: Record<string, string | null> = {"ai_avatar":null,"image_to_video":null,"extend_video":null,"text_to_video":null,"edit_video":null,"motion_control":null};
+    const historicalRoutes: Record<string, string | null> = {"text_to_image":null,"ai_avatar":null,"image_to_video":null,"extend_video":null,"text_to_video":null,"edit_video":null,"keyframe_to_video":null,"reference_to_video":null,"motion_control":null};
     const historicalTaskId = "550e8400-e29b-41d4-a716-446655440000";
     const getTaskTool = tools.tools.find((tool) => tool.name === "get_task");
     if (getTaskTool) {
@@ -92,7 +92,7 @@ describe("kling stdio MCP server", () => {
 
     // Every advertised model must price without naming an endpoint, even one
     // that only lives on a non-primary endpoint of a multi-endpoint line.
-    for (const model of ["kling-ai-avatar-pro","kling-ai-avatar-standard","kling-v3-omni-edit","kling-v2.1-master-image-to-video","kling-v2.1-pro","kling-v2.1-standard","kling-v3-turbo-image-to-video","kling-v2.1-master-text-to-video","kling-v3-turbo-text-to-video"]) {
+    for (const model of ["kling-ai-avatar-pro","kling-ai-avatar-standard","kling-v3-omni-edit","kling-v2.1-master-image-to-video","kling-v2.1-pro","kling-v2.1-standard","kling-v3-turbo-image-to-video","kling-v4-flash-keyframe-to-video","kling-v4-keyframe-to-video","kling-v4-flash-reference-to-video","kling-v4-reference-to-video","kling-v2.1-master-text-to-video","kling-v3-turbo-text-to-video","kling-v4-image","kling-v4-long-image"]) {
       const priced = await client.callTool({ name: "check_pricing", arguments: { model } });
       const pricedContent = priced.content?.[0];
       if (!pricedContent || pricedContent.type !== "text") {

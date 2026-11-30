@@ -1,5 +1,5 @@
 export const META = {
   name: "@runapi.ai/kling-mcp",
-  version: "0.4.1",
+  version: "0.5.0",
   lineSlug: "kling"
 } as const;

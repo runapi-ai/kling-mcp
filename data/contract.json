@@ -13,9 +13,15 @@
     "kling-v2.6",
     "kling-v3-omni",
     "kling-v3-turbo-image-to-video",
+    "kling-v4-flash-keyframe-to-video",
+    "kling-v4-keyframe-to-video",
     "kling-3.0",
+    "kling-v4-flash-reference-to-video",
+    "kling-v4-reference-to-video",
     "kling-v2.1-master-text-to-video",
-    "kling-v3-turbo-text-to-video"
+    "kling-v3-turbo-text-to-video",
+    "kling-v4-image",
+    "kling-v4-long-image"
   ],
   "actions": {
     "kling/avatar": {
@@ -671,8 +677,7 @@
             "max": 2500,
             "min": 1,
             "length": true,
-            "required": true,
-            "description": "Video description."
+            "description": "Video description; required for single-shot and automatic multi-shot."
           },
           "first_frame_image_url": {
             "type": "string",
@@ -713,10 +718,11 @@
             "enum": [
               "16:9",
               "9:16",
-              "1:1"
+              "1:1",
+              "auto"
             ],
-            "default": "16:9",
-            "description": "Output aspect ratio."
+            "default": "auto",
+            "description": "Output aspect ratio; custom multi-shot forwards fixed ratios, while single-shot and automatic use auto upstream."
           },
           "output_resolution": {
             "type": "string",
@@ -731,6 +737,22 @@
           "last_frame_image_url": {
             "type": "string",
             "description": "Final frame image URL; requires a 5-second duration."
+          },
+          "shot_type": {
+            "enum": [
+              "custom",
+              "automatic"
+            ],
+            "type": "string",
+            "description": "Multi-shot storyboard method; defaults to custom when multi_shots is true."
+          },
+          "multi_shots": {
+            "type": "boolean",
+            "description": "Enable multi-shot generation."
+          },
+          "multi_prompt": {
+            "type": "array",
+            "description": "Custom multi-shot list: 1–6 shots with nonempty prompts up to 500 characters, each duration_seconds 1–12, summing to duration_seconds."
           }
         },
         "kling-v3-turbo-image-to-video": {
@@ -784,6 +806,127 @@
             ],
             "default": "720p",
             "description": "Output resolution."
+          }
+        }
+      }
+    },
+    "kling/keyframe-to-video": {
+      "model": "Kling",
+      "endpoint": "keyframe_to_video",
+      "task_type": "asynchronous",
+      "models": [
+        "kling-v4-flash-keyframe-to-video",
+        "kling-v4-keyframe-to-video"
+      ],
+      "fields_by_model": {
+        "kling-v4-flash-keyframe-to-video": {
+          "model": {
+            "type": "string",
+            "required": true,
+            "description": "Kling 4.0 Flash keyframe model slug."
+          },
+          "prompt": {
+            "type": "string",
+            "max": 8000,
+            "min": 1,
+            "length": true,
+            "required": true,
+            "description": "Video description with frame references."
+          },
+          "duration_seconds": {
+            "type": "integer",
+            "max": 20,
+            "min": 3,
+            "default": 5,
+            "description": "Output duration in seconds."
+          },
+          "output_resolution": {
+            "type": "string",
+            "enum": [
+              "720p"
+            ],
+            "default": "720p",
+            "description": "Output resolution. Flash is fixed at 720p."
+          },
+          "aspect_ratio": {
+            "type": "string",
+            "enum": [
+              "16:9",
+              "9:16",
+              "1:1",
+              "21:9"
+            ],
+            "description": "Output aspect ratio when no frame is supplied."
+          },
+          "first_frame_image_url": {
+            "type": "string",
+            "description": "First keyframe image URL."
+          },
+          "callback_url": {
+            "type": "string",
+            "description": "Webhook URL for async notifications."
+          }
+        },
+        "kling-v4-keyframe-to-video": {
+          "model": {
+            "type": "string",
+            "required": true,
+            "description": "Kling 4.0 keyframe model slug."
+          },
+          "prompt": {
+            "type": "string",
+            "max": 8000,
+            "min": 1,
+            "length": true,
+            "required": true,
+            "description": "Video description with frame references."
+          },
+          "duration_seconds": {
+            "type": "integer",
+            "max": 30,
+            "min": 3,
+            "default": 5,
+            "description": "Output duration in seconds."
+          },
+          "output_resolution": {
+            "type": "string",
+            "enum": [
+              "720p",
+              "1080p"
+            ],
+            "default": "720p",
+            "description": "Output resolution."
+          },
+          "aspect_ratio": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "16:9",
+              "9:16",
+              "1:1",
+              "21:9"
+            ],
+            "description": "Output aspect ratio when no frame is supplied."
+          },
+          "first_frame_image_url": {
+            "type": "string",
+            "description": "First keyframe image URL."
+          },
+          "keyframe_urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "max_items": 8,
+            "description": "Middle keyframe image URLs in chronological order."
+          },
+          "last_frame_image_url": {
+            "type": "string",
+            "description": "Last keyframe image URL."
+          },
+          "callback_url": {
+            "type": "string",
+            "description": "Webhook URL for async notifications."
           }
         }
       }
@@ -878,6 +1021,277 @@
             ],
             "required": true,
             "description": "Whether the reference follows the video's or image's orientation."
+          },
+          "callback_url": {
+            "type": "string",
+            "description": "Webhook URL for async notifications."
+          }
+        }
+      }
+    },
+    "kling/reference-to-video": {
+      "model": "Kling",
+      "endpoint": "reference_to_video",
+      "task_type": "asynchronous",
+      "models": [
+        "kling-v4-flash-reference-to-video",
+        "kling-v4-reference-to-video"
+      ],
+      "fields_by_model": {
+        "kling-v4-flash-reference-to-video": {
+          "model": {
+            "type": "string",
+            "required": true,
+            "description": "Kling 4.0 Flash reference model slug."
+          },
+          "prompt": {
+            "type": "string",
+            "max": 8000,
+            "min": 1,
+            "length": true,
+            "required": true,
+            "description": "Video description with material references."
+          },
+          "duration_seconds": {
+            "type": "integer",
+            "max": 20,
+            "min": 3,
+            "default": 5,
+            "description": "Output duration in seconds."
+          },
+          "output_resolution": {
+            "type": "string",
+            "enum": [
+              "720p"
+            ],
+            "default": "720p",
+            "description": "Output resolution. Flash is fixed at 720p."
+          },
+          "aspect_ratio": {
+            "type": "string",
+            "enum": [
+              "16:9",
+              "9:16",
+              "1:1",
+              "21:9"
+            ],
+            "description": "Output aspect ratio."
+          },
+          "reference_image_urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "max_items": 10
+          },
+          "reference_video_urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "max_items": 5
+          },
+          "keep_original_sound": {
+            "type": "boolean",
+            "default": false,
+            "description": "Keep audio from reference videos."
+          },
+          "elements": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "tag": {
+                  "enum": [
+                    "character",
+                    "animal",
+                    "prop",
+                    "costume",
+                    "scene",
+                    "effect",
+                    "others"
+                  ],
+                  "type": "string"
+                },
+                "name": {
+                  "max": 20,
+                  "min": 1,
+                  "type": "string",
+                  "length": true,
+                  "required": true
+                },
+                "type": {
+                  "enum": [
+                    "image",
+                    "video"
+                  ],
+                  "type": "string",
+                  "required": true
+                },
+                "video_url": {
+                  "type": "string"
+                },
+                "voice_url": {
+                  "type": "string"
+                },
+                "image_urls": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "max_items": 4,
+                  "min_items": 2
+                },
+                "description": {
+                  "max": 100,
+                  "type": "string",
+                  "length": true
+                }
+              }
+            },
+            "max_items": 7
+          },
+          "callback_url": {
+            "type": "string",
+            "description": "Webhook URL for async notifications."
+          }
+        },
+        "kling-v4-reference-to-video": {
+          "model": {
+            "type": "string",
+            "required": true,
+            "description": "Kling 4.0 reference model slug."
+          },
+          "prompt": {
+            "type": "string",
+            "max": 8000,
+            "min": 1,
+            "length": true,
+            "required": true,
+            "description": "Video description with material references."
+          },
+          "duration_seconds": {
+            "type": "integer",
+            "max": 30,
+            "min": 3,
+            "default": 5,
+            "description": "Output duration in seconds."
+          },
+          "output_resolution": {
+            "type": "string",
+            "enum": [
+              "720p",
+              "1080p"
+            ],
+            "default": "720p",
+            "description": "Output resolution."
+          },
+          "aspect_ratio": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "16:9",
+              "9:16",
+              "1:1",
+              "21:9"
+            ],
+            "description": "Output aspect ratio."
+          },
+          "reference_image_urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "max_items": 10,
+            "description": "Reference image URLs."
+          },
+          "reference_video_urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "max_items": 5,
+            "description": "Reference video URLs."
+          },
+          "keep_original_sound": {
+            "type": "boolean",
+            "default": false,
+            "description": "Keep audio from reference videos."
+          },
+          "elements": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "tag": {
+                  "enum": [
+                    "character",
+                    "animal",
+                    "prop",
+                    "costume",
+                    "scene",
+                    "effect",
+                    "others"
+                  ],
+                  "type": "string"
+                },
+                "name": {
+                  "max": 20,
+                  "min": 1,
+                  "type": "string",
+                  "length": true,
+                  "required": true
+                },
+                "type": {
+                  "enum": [
+                    "image",
+                    "video"
+                  ],
+                  "type": "string",
+                  "required": true
+                },
+                "video_url": {
+                  "type": "string"
+                },
+                "voice_url": {
+                  "type": "string"
+                },
+                "image_urls": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "max_items": 4,
+                  "min_items": 2
+                },
+                "description": {
+                  "max": 100,
+                  "type": "string",
+                  "length": true
+                }
+              }
+            },
+            "max_items": 7
+          },
+          "voices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "max": 20,
+                  "min": 1,
+                  "type": "string",
+                  "length": true,
+                  "required": true
+                },
+                "audio_url": {
+                  "type": "string",
+                  "required": true
+                }
+              }
+            },
+            "max_items": 3
           },
           "callback_url": {
             "type": "string",
@@ -1413,6 +1827,193 @@
             ],
             "default": "720p",
             "description": "Output resolution."
+          }
+        }
+      }
+    },
+    "kling/text-to-image": {
+      "model": "Kling",
+      "endpoint": "text_to_image",
+      "task_type": "asynchronous",
+      "models": [
+        "kling-v4-image",
+        "kling-v4-long-image"
+      ],
+      "fields_by_model": {
+        "kling-v4-image": {
+          "model": {
+            "type": "string",
+            "required": true,
+            "description": "Kling 4.0 image model slug."
+          },
+          "prompt": {
+            "type": "string",
+            "max": 20000,
+            "min": 1,
+            "length": true,
+            "required": true,
+            "description": "Image description; reference supplied images with @image_N or elements with @name."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "default",
+              "series"
+            ],
+            "default": "default",
+            "description": "Single/default generation or a related image series."
+          },
+          "output_count": {
+            "type": "integer",
+            "max": 10,
+            "min": 1,
+            "default": 1,
+            "description": "1–9 in default mode; required 2–10 in series mode."
+          },
+          "output_resolution": {
+            "type": "string",
+            "enum": [
+              "2k",
+              "4k",
+              "8k"
+            ],
+            "default": "2k",
+            "description": "Output resolution."
+          },
+          "aspect_ratio": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "9:16",
+              "2:3",
+              "3:4",
+              "1:1",
+              "4:3",
+              "3:2",
+              "16:9",
+              "21:9"
+            ],
+            "default": "auto",
+            "description": "Output aspect ratio."
+          },
+          "source_image_urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "max_items": 10,
+            "description": "Public HTTP/HTTPS JPG or PNG images, at most 20 MB each. Images and elements total at most 10."
+          },
+          "elements": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "tag": {
+                  "enum": [
+                    "character",
+                    "animal",
+                    "prop",
+                    "costume",
+                    "scene",
+                    "effect",
+                    "others"
+                  ],
+                  "type": "string"
+                },
+                "name": {
+                  "max": 20,
+                  "min": 1,
+                  "type": "string",
+                  "length": true,
+                  "required": true
+                },
+                "image_urls": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "required": true,
+                  "max_items": 4,
+                  "min_items": 2
+                },
+                "description": {
+                  "max": 100,
+                  "type": "string",
+                  "length": true
+                }
+              }
+            },
+            "max_items": 10,
+            "description": "Named references, each counted as one input material. Names are case-insensitively unique; image_N and object_N are reserved."
+          },
+          "callback_url": {
+            "type": "string",
+            "description": "Webhook URL for async notifications."
+          }
+        },
+        "kling-v4-long-image": {
+          "model": {
+            "type": "string",
+            "required": true,
+            "description": "Kling 4.0 long-image model slug."
+          },
+          "prompt": {
+            "type": "string",
+            "max": 20000,
+            "min": 1,
+            "length": true,
+            "required": true,
+            "description": "Long image description. References must name supplied images: @image_N, @style or @subject."
+          },
+          "output_resolution": {
+            "type": "string",
+            "enum": [
+              "1k",
+              "2k"
+            ],
+            "default": "2k",
+            "description": "Output resolution."
+          },
+          "source_image_urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "max_items": 3,
+            "min_items": 1,
+            "description": "Ecommerce product images: public HTTP/HTTPS JPG or PNG, at most 20 MB each."
+          },
+          "skill": {
+            "type": "string",
+            "enum": [
+              "ecommerce",
+              "webpage"
+            ],
+            "required": true,
+            "description": "Long-image skill; case insensitive."
+          },
+          "length": {
+            "type": "string",
+            "enum": [
+              "short",
+              "medium",
+              "long"
+            ],
+            "default": "medium",
+            "description": "Ecommerce image length."
+          },
+          "style_image_url": {
+            "type": "string",
+            "description": "Optional webpage style reference: public HTTP/HTTPS JPG or PNG, at most 20 MB."
+          },
+          "subject_image_url": {
+            "type": "string",
+            "description": "Optional webpage subject reference: public HTTP/HTTPS JPG or PNG, at most 20 MB."
+          },
+          "callback_url": {
+            "type": "string",
+            "description": "Webhook URL for async notifications."
           }
         }
       }

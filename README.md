@@ -1,7 +1,7 @@
 <h1 align="center">RunAPI Kling MCP Server</h1>
 
 <p align="center">
-  <strong>Kling API access for AI agents: run video generation operations, poll asynchronous results, and check pricing through one focused MCP server.</strong>
+  <strong>Kling API access for AI agents: run image and video generation operations, poll asynchronous results, and check pricing through one focused MCP server.</strong>
 </p>
 
 <p align="center">
@@ -13,7 +13,7 @@
   <a href="https://github.com/runapi-ai/kling-mcp"><img src="https://img.shields.io/badge/GitHub-runapi--ai%2Fkling--mcp-24292f?style=flat-square" alt="GitHub repository"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-blue?style=flat-square" alt="Apache-2.0 license"></a>
   <img src="https://img.shields.io/badge/Type-MCP_Server-blue?style=flat-square" alt="MCP Server">
-  <img src="https://img.shields.io/badge/Models-16-16a34a?style=flat-square" alt="16 models">
+  <img src="https://img.shields.io/badge/Models-22-16a34a?style=flat-square" alt="22 models">
 </p>
 
 <p align="center">
@@ -30,7 +30,7 @@
 ## Why This Package?
 
 `@runapi.ai/kling-mcp` is a focused Model Context Protocol server for the **Kling** model line on RunAPI.
-It gives MCP-compatible assistants direct access to 6 endpoints and 16 model variants without loading the full RunAPI catalog.
+It gives MCP-compatible assistants direct access to 9 endpoints and 22 model variants without loading the full RunAPI catalog.
 
 Use this per-model server when an agent should stay scoped to Kling. Use [`@runapi.ai/mcp`](https://github.com/runapi-ai/mcp) when one assistant should discover every RunAPI model line.
 
@@ -82,8 +82,11 @@ Ready-made examples are in [`examples/`](examples/) for Claude, Cursor, Windsurf
 | `edit_video` | Yes | Create a Kling edit video task and optionally wait for a terminal status. Returns the task id, status, and output URLs. |
 | `extend_video` | Yes | Create a Kling extend video task and optionally wait for a terminal status. Returns the task id, status, and output URLs. |
 | `image_to_video` | Yes | Create a Kling image to video task and optionally wait for a terminal status. Returns the task id, status, and output URLs. |
+| `keyframe_to_video` | Yes | Create a Kling keyframe to video task and optionally wait for a terminal status. Returns the task id, status, and output URLs. |
 | `motion_control` | Yes | Create a Kling motion control task and optionally wait for a terminal status. Returns the task id, status, and output URLs. |
+| `reference_to_video` | Yes | Create a Kling reference to video task and optionally wait for a terminal status. Returns the task id, status, and output URLs. |
 | `text_to_video` | Yes | Create a Kling text to video task and optionally wait for a terminal status. Returns the task id, status, and output URLs. |
+| `text_to_image` | Yes | Create a Kling text to image task and optionally wait for a terminal status. Returns the task id, status, and output URLs. |
 | `get_task` | Yes | Fetch the current status and latest payload for an existing task. |
 | `check_pricing` | No | Look up current pricing for a Kling model and endpoint. |
 
@@ -91,7 +94,7 @@ Ready-made examples are in [`examples/`](examples/) for Claude, Cursor, Windsurf
 
 ## Models
 
-Kling covers 16 model variants across 6 endpoints. Each tool accepts the models listed for it:
+Kling covers 22 model variants across 9 endpoints. Each tool accepts the models listed for it:
 
 | Tool | Models |
 |---|---|
@@ -99,8 +102,11 @@ Kling covers 16 model variants across 6 endpoints. Each tool accepts the models 
 | `edit_video` | `kling-v3-omni-edit`, `kling-v3-omni-reference` |
 | `extend_video` | `kling-v2.5-turbo-image-to-video-pro`, `kling-v2.5-turbo-text-to-video-pro` |
 | `image_to_video` | `kling-o1`, `kling-v2.1-master-image-to-video`, `kling-v2.1-pro`, `kling-v2.1-standard`, `kling-v2.5-turbo-image-to-video-pro`, `kling-v2.6`, `kling-v3-omni`, `kling-v3-turbo-image-to-video` |
+| `keyframe_to_video` | `kling-v4-flash-keyframe-to-video`, `kling-v4-keyframe-to-video` |
 | `motion_control` | `kling-3.0`, `kling-v2.6` |
+| `reference_to_video` | `kling-v4-flash-reference-to-video`, `kling-v4-reference-to-video` |
 | `text_to_video` | `kling-3.0`, `kling-o1`, `kling-v2.1-master-text-to-video`, `kling-v2.5-turbo-text-to-video-pro`, `kling-v2.6`, `kling-v3-omni`, `kling-v3-omni-reference`, `kling-v3-turbo-text-to-video` |
+| `text_to_image` | `kling-v4-image`, `kling-v4-long-image` |
 
 Model availability can change between releases. Use `check_pricing` or the [Kling model page](https://runapi.ai/models/kling) for the current catalog view.
 

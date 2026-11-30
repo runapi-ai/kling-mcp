@@ -1,4 +1,4 @@
-import { z } from "zod/v4";
+import { z } from "@runapi.ai/mcp-core";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import {
   createModelServer,
@@ -21,7 +21,7 @@ import {
 import { readContract } from "./data.js";
 import { META } from "./meta.js";
 
-const historicalTaskRoutes: Record<string, string | null> = {"ai_avatar":null,"image_to_video":null,"extend_video":null,"text_to_video":null,"edit_video":null,"motion_control":null};
+const historicalTaskRoutes: Record<string, string | null> = {"text_to_image":null,"ai_avatar":null,"image_to_video":null,"extend_video":null,"text_to_video":null,"edit_video":null,"keyframe_to_video":null,"reference_to_video":null,"motion_control":null};
 
 type RuntimeContractAction = ContractAction & {
   task_type?: "synchronous" | "asynchronous";
